@@ -123,10 +123,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let run = NSMenuItem(title: "Run Security Check…", action: #selector(runCheck), keyEquivalent: "r")
         run.target = self
         menu.addItem(run)
-        let copy = NSMenuItem(title: "Copy Summary", action: #selector(copySummary), keyEquivalent: "c")
-        copy.target = self
-        copy.isEnabled = snapshot != nil
-        menu.addItem(copy)
 
         menu.addItem(.separator())
         let prefsMenu = NSMenu()
@@ -145,6 +141,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let update = NSMenuItem(title: updateTitle, action: #selector(checkForUpdates), keyEquivalent: "")
         update.target = self
         helpMenu.addItem(update)
+        helpMenu.addItem(.separator())
+        let copy = NSMenuItem(title: "Copy Summary", action: #selector(copySummary), keyEquivalent: "c")
+        copy.target = self
+        helpMenu.addItem(copy)
         helpMenu.addItem(.separator())
         let github = NSMenuItem(title: "GitHub: baldwinsung", action: #selector(openGitHub), keyEquivalent: "")
         github.target = self
@@ -169,16 +169,23 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func copySummary() {
-        guard let s = snapshot else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(summary(), forType: .string)
+    }
+
+    func summary() -> String {
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let head = "SecurityMenuBar \(Updater.currentDisplayVersion) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion)\n"
+        guard let s = snapshot else { return head + "Still checking: no reading yet\n" }
         let k = s.link
-        var t = "Network: \(k.summary)\nRouter: \(k.routerLabel)\(k.gatewayMAC.isEmpty ? "" : " · \(k.gatewayMAC)")\n\(k.publicIPLines.joined(separator: "\n"))\n"
+        var t = head + "Network: \(k.summary)\nRouter: \(k.routerLabel)\(k.gatewayMAC.isEmpty ? "" : " · \(k.gatewayMAC)")\n\(k.publicIPLines.joined(separator: "\n"))\n"
         t += "Listening on the network: " + (s.listeningOpen.isEmpty ? "nothing" : s.listeningOpen.map { "\($0.localPort)" }.joined(separator: ", ")) + "\n"
         t += "Incoming connections: \(s.inbound.count)\nOutgoing connections: \(s.outboundCount)\n"
         for o in s.outboundLines { t += "    \(o)\n" }
         if !s.tcpDiag.isEmpty { t += "Connections note: \(s.tcpDiag)\n" }
         t += "Firewall: \(s.firewallOn.map { $0 ? "on" : "OFF" } ?? "unknown"), stealth \(s.stealthOn.map { $0 ? "on" : "off" } ?? "unknown")\n"
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(t, forType: .string)
+        if let r = lastReport { t += "\n" + r.text }
+        return t
     }
 
     // MARK: - Preferences

@@ -115,8 +115,10 @@ It refreshes every 60 seconds.
 | Outgoing connections | the other ESTABLISHED sockets, not counting this app's own; repeats to the same address show once with ×N |
 | Firewall | `socketfilterfw` |
 
-**Copy Summary** (⌘C) puts those lines on the clipboard, handy for pasting
-into a chat or a ticket.
+**Help → Copy Summary** (⌘C) puts those lines on the clipboard with the app and
+macOS versions, and the last Run Security Check report if there is one. Handy for
+pasting into a chat or a ticket. It includes your IP addresses and connections, so
+look it over before posting it in public.
 
 ## 👀 Read-only, by design
 

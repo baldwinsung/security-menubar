@@ -77,6 +77,8 @@ jobs:
           test ! -e /Applications/MacSecMenuBar.app
           sleep 3
           pgrep -x SecurityMenuBar   # launched and still running
+          /Applications/SecurityMenuBar.app/Contents/MacOS/SecurityMenuBar --summary | tee summary.txt
+          grep -q '^SecurityMenuBar [0-9].* · macOS ' summary.txt
           /Applications/SecurityMenuBar.app/Contents/MacOS/SecurityMenuBar --login-item status | tee login.txt
           grep -q 'Login: on' login.txt
           bash uninstall.sh --dry-run --purge
