@@ -1,4 +1,4 @@
-// MacSecMenuBar
+// SecurityMenuBar
 // Created with assistance from Claude (https://claude.ai) by Anthropic.
 // MIT License — see LICENSE file for details.
 
@@ -11,7 +11,7 @@ import Cocoa
 /// (also the app's CFBundleVersion). Installing runs that release's own
 /// install.sh, the same script as the README one-liner.
 enum Updater {
-    static let repo = "baldwinsung/macsec-menubar"
+    static let repo = "baldwinsung/security-menubar"
 
     struct Release {
         let tag: String           // "v1.1.58"
@@ -37,7 +37,7 @@ enum Updater {
     static func latest(completion: @escaping (Result<Release, Error>) -> Void) {
         var req = URLRequest(url: URL(string: "https://api.github.com/repos/\(repo)/releases/latest")!, timeoutInterval: 10)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.setValue("MacSecMenuBar/\(currentBuild)", forHTTPHeaderField: "User-Agent")
+        req.setValue("SecurityMenuBar/\(currentBuild)", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: req) { data, resp, err in
             if let err = err { return completion(.failure(err)) }
             if (resp as? HTTPURLResponse)?.statusCode == 404 {
@@ -63,15 +63,15 @@ enum Updater {
     /// (which follows the system proxy/PAC; a background curl wouldn't),
     /// then runs install.sh on the local zip. install.sh verifies the
     /// checksum, quits this app, swaps the bundle and relaunches it. If
-    /// /Applications/MacSecMenuBar.app isn't writable by this user (e.g.
+    /// /Applications/SecurityMenuBar.app isn't writable by this user (e.g.
     /// build.sh installed it with sudo), it runs through osascript's admin
     /// prompt; install.sh then hands ownership back so later updates don't ask.
     static func install(_ rel: Release, completion: @escaping (Error?) -> Void) {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("MacSecMenuBar-update-\(rel.build)")
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("SecurityMenuBar-update-\(rel.build)")
         try? FileManager.default.removeItem(at: dir)
         do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { return completion(error) }
         let base = "https://github.com/\(repo)/releases/download/\(rel.tag)/"
-        let files = ["install.sh", "MacSecMenuBar.zip", "MacSecMenuBar.zip.sha256"]
+        let files = ["install.sh", "SecurityMenuBar.zip", "SecurityMenuBar.zip.sha256"]
         func fetch(_ i: Int) {
             guard i < files.count else { return run() }
             URLSession.shared.downloadTask(with: URL(string: base + files[i])!) { tmp, resp, err in
@@ -84,13 +84,13 @@ enum Updater {
             }.resume()
         }
         func run() {
-            let app = "/Applications/MacSecMenuBar.app"
+            let app = "/Applications/SecurityMenuBar.app"
             let fm = FileManager.default
             let writable = fm.isWritableFile(atPath: "/Applications") &&
                 (!fm.fileExists(atPath: app) || fm.isWritableFile(atPath: app + "/Contents"))
             let q = { (s: String) in "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }
             let d = dir.path
-            let cmd = "OPEN_AS_UID=\(getuid()) /bin/bash \(q(d + "/install.sh")) --zip \(q(d + "/MacSecMenuBar.zip")) --sha256 \(q(d + "/MacSecMenuBar.zip.sha256")) >\(q(d + "/install.log")) 2>&1"
+            let cmd = "OPEN_AS_UID=\(getuid()) /bin/bash \(q(d + "/install.sh")) --zip \(q(d + "/SecurityMenuBar.zip")) --sha256 \(q(d + "/SecurityMenuBar.zip.sha256")) >\(q(d + "/install.log")) 2>&1"
             let p = Process()
             if writable {
                 p.executableURL = URL(fileURLWithPath: "/bin/bash")

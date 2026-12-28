@@ -25,7 +25,7 @@ jobs:
           echo "tag=v$version.$build" >> "$GITHUB_OUTPUT"
 
       - name: Shell check
-        run: bash -n bundle.sh build.sh install.sh
+        run: bash -n bundle.sh build.sh install.sh uninstall.sh
 
       # The same fixed self-signed certificate as the other menu bar apps.
       # Without the secret (forks), sign ad-hoc.
@@ -53,26 +53,39 @@ jobs:
           SIGN_IDENTITY: ${{ steps.sign.outputs.identity || '-' }}
         run: |
           BUILD_NUMBER=${{ steps.v.outputs.build }} ./bundle.sh
-          app=dist/MacSecMenuBar.app
+          app=dist/SecurityMenuBar.app
           codesign -dv "$app" 2>&1 | grep -E 'Identifier|Signature|Authority'
           codesign -d -r- "$app" 2>&1 | grep designated
-          lipo -archs "$app/Contents/MacOS/MacSecMenuBar"
+          lipo -archs "$app/Contents/MacOS/SecurityMenuBar"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist"
 
       - name: Package
         run: |
           cd dist
-          ditto -c -k --keepParent MacSecMenuBar.app MacSecMenuBar.zip
-          shasum -a 256 MacSecMenuBar.zip > MacSecMenuBar.zip.sha256
-          cat MacSecMenuBar.zip.sha256
+          ditto -c -k --keepParent SecurityMenuBar.app SecurityMenuBar.zip
+          shasum -a 256 SecurityMenuBar.zip > SecurityMenuBar.zip.sha256
+          cat SecurityMenuBar.zip.sha256
+          # MacSecMenuBar's updater asks for these names; same file, so it can update itself.
+          cp SecurityMenuBar.zip MacSecMenuBar.zip
+          cp SecurityMenuBar.zip.sha256 MacSecMenuBar.zip.sha256
 
-      - name: Install test (install.sh on the built zip)
+      - name: Install and uninstall test
         run: |
-          OPEN_AS_UID=$(id -u) bash install.sh --zip dist/MacSecMenuBar.zip --sha256 dist/MacSecMenuBar.zip.sha256 || true
-          test -d /Applications/MacSecMenuBar.app
+          mkdir -p /Applications/MacSecMenuBar.app/Contents   # a copy under the old name
+          bash install.sh --zip dist/SecurityMenuBar.zip --sha256 dist/SecurityMenuBar.zip.sha256
+          test -d /Applications/SecurityMenuBar.app
+          test ! -e /Applications/MacSecMenuBar.app
           sleep 3
-          pgrep -x MacSecMenuBar   # launched and still running
-          pkill -x MacSecMenuBar || true
+          pgrep -x SecurityMenuBar   # launched and still running
+          /Applications/SecurityMenuBar.app/Contents/MacOS/SecurityMenuBar --login-item status | tee login.txt
+          grep -q 'Login: on' login.txt
+          bash uninstall.sh --dry-run --purge
+          test -d /Applications/SecurityMenuBar.app
+          cp -R /Applications/SecurityMenuBar.app "$RUNNER_TEMP/"
+          bash uninstall.sh --purge
+          test ! -e /Applications/SecurityMenuBar.app
+          if pgrep -x SecurityMenuBar; then exit 1; fi
+          "$RUNNER_TEMP/SecurityMenuBar.app/Contents/MacOS/SecurityMenuBar" --login-item status
 
       - name: Release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -80,6 +93,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git log -1 --format='%s%n%n%b' | grep -v '^Co-Authored-By' > notes.txt
-          gh release create "${{ steps.v.outputs.tag }}" dist/MacSecMenuBar.zip dist/MacSecMenuBar.zip.sha256 install.sh \
-            --target "$GITHUB_SHA" --title "MacSecMenuBar ${{ steps.v.outputs.version }} (${{ steps.v.outputs.build }})" \
+          gh release create "${{ steps.v.outputs.tag }}" dist/SecurityMenuBar.zip dist/SecurityMenuBar.zip.sha256 install.sh uninstall.sh \
+            dist/MacSecMenuBar.zip dist/MacSecMenuBar.zip.sha256 \
+            --target "$GITHUB_SHA" --title "SecurityMenuBar ${{ steps.v.outputs.version }} (${{ steps.v.outputs.build }})" \
             --notes-file notes.txt

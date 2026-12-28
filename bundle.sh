@@ -1,12 +1,12 @@
 #!/bin/bash
-# bundle.sh — build MacSecMenuBar.app (universal with full Xcode) into dist/.
+# bundle.sh — build SecurityMenuBar.app (universal with full Xcode) into dist/.
 # Signed with $SIGN_IDENTITY (CI: the fixed self-signed certificate), else ad-hoc.
 # Used by build.sh (local install) and by CI (.github/workflows/build.yml).
 #   ./bundle.sh            version from VERSION, build number = git commit count
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP="MacSecMenuBar"
+APP="SecurityMenuBar"
 BUNDLE_ID="com.baldwinsung.MacSecMenuBar"
 VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 0)}"

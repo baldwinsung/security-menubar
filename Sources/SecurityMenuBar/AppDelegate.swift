@@ -1,4 +1,4 @@
-// MacSecMenuBar
+// SecurityMenuBar
 // Created with assistance from Claude (https://claude.ai) by Anthropic.
 // MIT License — see LICENSE file for details.
 
@@ -16,7 +16,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var timer: Timer?
     var updateTitle = "Check for Updates…"
     var pendingRelease: Updater.Release?
-    static let repoURL = "https://github.com/baldwinsung/macsec-menubar"
+    static let repoURL = "https://github.com/baldwinsung/security-menubar"
 
     /// Router title and public IP need the network, so they are fetched only
     /// when the network changes (gateway or IP), not on every refresh.
@@ -139,7 +139,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(prefsItem)
 
         let helpMenu = NSMenu()
-        let about = NSMenuItem(title: "About MacSecMenuBar", action: #selector(showAbout), keyEquivalent: "")
+        let about = NSMenuItem(title: "About SecurityMenuBar", action: #selector(showAbout), keyEquivalent: "")
         about.target = self
         helpMenu.addItem(about)
         let update = NSMenuItem(title: updateTitle, action: #selector(checkForUpdates), keyEquivalent: "")
@@ -237,7 +237,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     if !quiet { self.offerUpdate(rel) }
                 case .success:
                     self.updateTitle = "Check for Updates…"
-                    if !quiet { self.showAlert("You're up to date", message: "MacSecMenuBar \(Updater.currentDisplayVersion) is the latest version.") }
+                    if !quiet { self.showAlert("You're up to date", message: "SecurityMenuBar \(Updater.currentDisplayVersion) is the latest version.") }
                 case .failure(let err):
                     self.updateTitle = "Check for Updates…"
                     if !quiet { self.showAlert("Update check failed", message: err.localizedDescription) }
@@ -250,7 +250,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         AppDelegate.bringToFront()
         let alert = NSAlert()
         alert.window.level = .floating
-        alert.messageText = "MacSecMenuBar \(rel.displayVersion) is available"
+        alert.messageText = "SecurityMenuBar \(rel.displayVersion) is available"
         alert.informativeText = "You have \(Updater.currentDisplayVersion).\n\n\(rel.notes)\n\nInstalling quits the app, replaces it in /Applications and reopens it."
         alert.addButton(withTitle: "Install & Relaunch")
         alert.addButton(withTitle: "Release Notes")

@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "MacSecMenuBar",
+    name: "SecurityMenuBar",
     platforms: [.macOS(.v13)],
     products: [
-        .executable(name: "MacSecMenuBar", targets: ["MacSecMenuBar"])
+        .executable(name: "SecurityMenuBar", targets: ["SecurityMenuBar"])
     ],
     targets: [
-        .executableTarget(name: "MacSecMenuBar", path: "Sources/MacSecMenuBar")
+        .executableTarget(name: "SecurityMenuBar", path: "Sources/SecurityMenuBar")
     ]
 )

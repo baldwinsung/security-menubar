@@ -1,4 +1,4 @@
-// MacSecMenuBar
+// SecurityMenuBar
 // Created with assistance from Claude (https://claude.ai) by Anthropic.
 // MIT License — see LICENSE file for details.
 //
@@ -304,7 +304,7 @@ enum Net {
         var ip = ""
         let sem = DispatchSemaphore(value: 0)
         var req = URLRequest(url: publicIPURL, timeoutInterval: 6)
-        req.setValue("MacSecMenuBar", forHTTPHeaderField: "User-Agent")
+        req.setValue("SecurityMenuBar", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: req) { data, _, _ in
             defer { sem.signal() }
             if let d = data { ip = String(decoding: d.prefix(64), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -320,7 +320,7 @@ enum Net {
         var ip = ""
         let sem = DispatchSemaphore(value: 0)
         var req = URLRequest(url: URL(string: "https://1.1.1.1/cdn-cgi/trace")!, timeoutInterval: 6)
-        req.setValue("MacSecMenuBar", forHTTPHeaderField: "User-Agent")
+        req.setValue("SecurityMenuBar", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: req) { data, _, _ in
             defer { sem.signal() }
             guard let d = data else { return }
@@ -335,7 +335,7 @@ enum Net {
     /// curl ignores the macOS proxy settings, so with --noproxy this is the
     /// address of the network itself. "" when direct traffic is blocked.
     static func directPublicIP() -> String {
-        let r = Shell.exec("/usr/bin/curl", ["-fs", "-m", "6", "--noproxy", "*", "-A", "MacSecMenuBar", publicIPURL.absoluteString])
+        let r = Shell.exec("/usr/bin/curl", ["-fs", "-m", "6", "--noproxy", "*", "-A", "SecurityMenuBar", publicIPURL.absoluteString])
         let ip = r.out.trimmingCharacters(in: .whitespacesAndNewlines)
         let ok = r.error == nil && r.status == 0 && !ip.isEmpty && ip.count <= 45 && ip.allSatisfy { $0.isHexDigit || $0 == "." || $0 == ":" }
         return ok ? ip : ""

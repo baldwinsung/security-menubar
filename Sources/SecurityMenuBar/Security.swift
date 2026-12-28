@@ -1,4 +1,4 @@
-// MacSecMenuBar
+// SecurityMenuBar
 // Created with assistance from Claude (https://claude.ai) by Anthropic.
 // MIT License — see LICENSE file for details.
 //
@@ -44,7 +44,7 @@ final class Report {
         let f = DateFormatter()
         f.dateStyle = .medium
         f.timeStyle = .medium
-        var out = "MacSecMenuBar security check — \(f.string(from: started))\nResult: \(summary)\n\n" + lines.joined(separator: "\n") + "\n"
+        var out = "SecurityMenuBar security check — \(f.string(from: started))\nResult: \(summary)\n\n" + lines.joined(separator: "\n") + "\n"
         if !suggestions.isEmpty {
             out += "\nSuggestions\n───────────\n" + suggestions.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n") + "\n"
         }

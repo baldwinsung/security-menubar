@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="screenshots/banner.png" alt="MacSecMenuBar: is my Mac safe on this network?" width="100%">
+  <img src="screenshots/banner.png" alt="SecurityMenuBar: is my Mac safe on this network?" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/baldwinsung/macsec-menubar/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/baldwinsung/macsec-menubar?color=2ea043"></a>
-  <a href="https://github.com/baldwinsung/macsec-menubar/actions/workflows/build.yml"><img alt="Build" src="https://github.com/baldwinsung/macsec-menubar/actions/workflows/build.yml/badge.svg"></a>
+  <a href="https://github.com/baldwinsung/security-menubar/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/baldwinsung/security-menubar?color=2ea043"></a>
+  <a href="https://github.com/baldwinsung/security-menubar/actions/workflows/build.yml"><img alt="Build" src="https://github.com/baldwinsung/security-menubar/actions/workflows/build.yml/badge.svg"></a>
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-000000?logo=apple">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-native-F05138?logo=swift&logoColor=white">
   <img alt="Read-only, no sudo" src="https://img.shields.io/badge/read--only-no%20sudo-1f6feb">
@@ -17,12 +17,12 @@ whenever you ask. Built for travelling: hotel Wi-Fi, airport lounges, a MiFi
 hotspot, a phone tether.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/baldwinsung/macsec-menubar/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/baldwinsung/security-menubar/main/install.sh | bash
 ```
 
 | Glance at the menu | Run the full check (⌘R) |
 |:---:|:---:|
-| <img src="screenshots/macsec-menubar.png" width="420" alt="Mock-up of the menu: network, router, public IP, listening ports, outgoing connections and firewall state"> | <img src="screenshots/report.png" width="420" alt="Mock-up of the security check window: network, listening, connections, protections and suggestions"> |
+| <img src="screenshots/security-menubar.png" width="420" alt="Mock-up of the menu: network, router, public IP, listening ports, outgoing connections and firewall state"> | <img src="screenshots/report.png" width="420" alt="Mock-up of the security check window: network, listening, connections, protections and suggestions"> |
 
 <sub>Mock-ups with made-up values.</sub>
 
@@ -49,15 +49,42 @@ The shield turns into ⚠︎ when the firewall is off, something is connected
 ## 📦 Install / upgrade
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/baldwinsung/macsec-menubar/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/baldwinsung/security-menubar/main/install.sh | bash
 ```
 
-Downloads the latest [release](https://github.com/baldwinsung/macsec-menubar/releases),
+Downloads the latest [release](https://github.com/baldwinsung/security-menubar/releases),
 checks its SHA-256, quits the running app, installs to `/Applications` and
 opens it. **Help → Check for Updates…** does the same from the menu.
 
 From source (needs Xcode command line tools: `xcode-select --install`):
-`git clone https://github.com/baldwinsung/macsec-menubar.git && cd macsec-menubar && ./build.sh`
+`git clone https://github.com/baldwinsung/security-menubar.git && cd security-menubar && ./build.sh`
+
+Called MacSecMenuBar (repo `macsec-menubar`) before 2026-12-28; the installer
+removes the old copy, settings carry over.
+
+### Options
+
+The installer adds the app to **Open at Login**; turn it off any time in the
+app's menu. Updates from the app's menu keep your choice. To install without
+changing Open at Login:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/baldwinsung/security-menubar/main/install.sh | bash -s -- --no-login
+```
+
+## Uninstall
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/baldwinsung/security-menubar/main/uninstall.sh | bash
+```
+
+Quits SecurityMenuBar, takes it out of Open at Login and removes it (also copies under
+earlier names). Your settings are kept. Add options after `bash -s --`:
+
+| Option | What it does |
+|---|---|
+| `--purge` | also removes its settings, caches and permissions |
+| `--dry-run` | shows what would be removed, changes nothing |
 
 ## 🔍 Run Security Check… (⌘R)
 
